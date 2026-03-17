@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel AI | Intelligent Threat Detection</title>
+    <style>
+        /* ===== GLOBAL & SCROLLING ===== */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: white;
+            background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        /* ===== HERO SECTION ===== */
+        .welcome-section {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .welcome-section h1 {
+            font-size: 3.5rem;
+            color: #00ffcc;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px rgba(0, 255, 204, 0.5);
+            max-width: 900px;
+        }
+
+        /* ===== DASHBOARD ===== */
+        header {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #00ffcc;
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .container {
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .box {
+            background: rgba(0, 0, 0, 0.65);
+            padding: 30px;
+            margin: 30px auto;
+            width: 65%;
+            min-width: 320px;
+            border-radius: 20px;
+            border: 1px solid #00ffcc;
+            backdrop-filter: blur(10px);
+            transition: 0.3s;
+        }
+
+        /* ===== INPUTS & BUTTONS ===== */
+        textarea,
+        .url-input {
+            width: 90%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            margin-top: 15px;
+            font-size: 1rem;
+        }
+
+        .scan-btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: #00ffcc;
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .scan-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #00ffcc;
+        }
+
+        /* ===== RESULTS & METERS ===== */
+        .result {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #ecf0f1;
+            display: none;
+            text-align: left;
+            border-left: 4px solid #00ffcc;
+        }
+
+        .risk-meter {
+            width: 250px;
+            height: 12px;
+            background: #333;
+            margin: 20px auto;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .risk-fill {
+            height: 100%;
+            width: 0%;
+            background: #00ffcc;
+            transition: width 0.8s ease;
+        }
+
+        /* ===== CHATBOT ===== */
+        .chatbot-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+        }
+
+        .chat-window {
+            display: none;
+            width: 320px;
+            background: rgba(10, 20, 30, 0.98);
+            border: 2px solid #00ffcc;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .chat-header {
+            background: #00ffcc;
+            color: #000;
+            padding: 15px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .chat-body {
+            height: 250px;
+            overflow-y: auto;
+            padding: 15px;
+            font-size: 14px;
+            background: #0b1418;
+        }
+
+        .chat-input {
+            display: flex;
+            border-top: 1px solid #333;
+        }
+
+        .chat-input input {
+            flex: 1;
+            border: none;
+            padding: 12px;
+            background: transparent;
+            color: white;
+            outline: none;
+        }
+
+        .chat-input button {
+            background: #00ffcc;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+        }
+
+        .chat-toggle {
+            width: 70px;
+            height: 70px;
+            background: #00ffcc;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 40px;
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.8);
+        }
+
+        .bot {
+            color: #00ffcc;
+            margin: 10px 0;
+        }
+
+        .user {
+            text-align: right;
+            margin: 10px 0;
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <section class="welcome-section">
+        <h1>Intelligent threat detection for digital content</h1>
+        <p>Empowering users with real-time AI analysis against phishing and spam.</p>
+        <button class="scan-btn" onclick="scrollToDashboard()" style="padding: 15px 40px;">Get Started</button>
+    </section>
+
+    <header id="dashboard-header">
+        <h1>🛡 Sentinel AI</h1>
+    </header>
+
+    <div class="container">
+        <div class="box" id="textBox">
+            <h2>🔎 Scan Message or Content</h2>
+            <textarea id="textInput" placeholder="Paste or type text here..."></textarea>
+            <br>
+            <button class="scan-btn" onclick="performScan('text')">Scan Text</button>
+            <div class="result" id="result"></div>
+            <div class="risk-meter">
+                <div class="risk-fill" id="riskBar"></div>
+            </div>
+            <div class="explanation" id="textExplanation"></div>
+        </div>
+
+        <div class="box" id="urlBox">
+            <h2>🌐 Scan Suspicious URL</h2>
+            <input type="text" id="urlInput" class="url-input" placeholder="Paste link here...">
+            <br>
+            <button class="scan-btn" onclick="performScan('url')">Scan URL</button>
+            <div class="result" id="urlResult"></div>
+            <div class="explanation" id="urlExplanation"></div>
+        </div>
+
+        <div class="box" id="imageBox">
+            <h2>📸 Scan Image (OCR)</h2>
+            <p style="font-size: 0.8rem; color: #bdc3c7;">Upload a screenshot of a message or email</p>
+            <input type="file" id="imageInput" class="url-input" accept="image/*">
+            <br>
+            <button class="scan-btn" onclick="performScan('image')">Scan Image</button>
+            <div class="result" id="imageResult"></div>
+            <div class="explanation" id="imageExplanation"></div>
+        </div>
+    </div>
+
+    <div class="chatbot-container">
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-header"><span>🛡 Sentinel Shield AI</span><span style="cursor:pointer"
+                    onclick="toggleChat()">×</span></div>
+            <div class="chat-body" id="chatBody">
+                <div class="bot">Hello! I am Sentinel AI. How can I help?</div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Ask a question...">
+                <button onclick="sendChatMessage()">➤</button>
+            </div>
+        </div>
+        <div class="chat-toggle" onclick="toggleChat()">🛡</div>
+    </div>
+
+    <script>
+        const API_BASE = "http://127.0.0.1:5000";
+
+        function scrollToDashboard() {
+            document.getElementById("dashboard-header").scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function toggleChat() {
+            const cw = document.getElementById("chatWindow");
+            cw.style.display = (cw.style.display === "none" || cw.style.display === "") ? "block" : "none";
+        }
+
+        // UNIFIED SCAN FUNCTION
+        async function performScan(type) {
+            let payload = {};
+            let endpoint = "";
+            let ui = {};
+
+            if (type === 'text') {
+                const val = document.getElementById("textInput").value;
+                if (!val) return;
+                endpoint = "/scan/text";
+                payload = { text: val };
+                ui = { res: "result", bar: "riskBar", exp: "textExplanation", box: "textBox" };
+            }
+            else if (type === 'url') {
+                const val = document.getElementById("urlInput").value;
+                if (!val) return;
+                endpoint = "/scan/url";
+                payload = { url: val };
+                ui = { res: "urlResult", bar: null, exp: "urlExplanation", box: "urlBox" };
+            }
+            else if (type === 'image') {
+                const file = document.getElementById("imageInput").files[0];
+                if (!file) return;
+                const base64 = await toBase64(file);
+                endpoint = "/scan/image";
+                payload = { image: base64.split(',')[1] };
+                ui = { res: "imageResult", bar: null, exp: "imageExplanation", box: "imageBox" };
+            }
+
+            try {
+                const response = await fetch(API_BASE + endpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                updateDisplay(data, ui);
+            } catch (err) {
+                document.getElementById(ui.res).innerText = "❌ Connection Error";
+                console.error(err);
+            }
+        }
+
+        function updateDisplay(data, ui) {
+            const resElem = document.getElementById(ui.res);
+            const expElem = document.getElementById(ui.exp);
+            const boxElem = document.getElementById(ui.box);
+
+            expElem.style.display = "block";
+            resElem.innerHTML = data.verdict === "Safe" ? "✅ " + data.verdict : "⚠ " + data.verdict;
+
+            // Handle Explanation text
+            expElem.innerHTML = `<strong>Analysis:</strong> ${data.explanation}<br>
+                                 <strong>Score:</strong> ${data.threat_score}/100<br>
+                                 <strong>Red Flags:</strong> ${data.red_flags.join(', ')}`;
+
+            // Risk Bar logic
+            if (ui.bar) {
+                const barElem = document.getElementById(ui.bar);
+                barElem.style.width = data.threat_score + "%";
+                barElem.style.background = data.threat_score > 70 ? "red" : (data.threat_score > 30 ? "orange" : "#00ffcc");
+            }
+
+            // Box color logic
+            if (data.verdict === "Dangerous") {
+                boxElem.style.background = "rgba(255, 0, 0, 0.3)";
+                boxElem.style.borderColor = "red";
+            } else if (data.verdict === "Suspicious") {
+                boxElem.style.background = "rgba(255, 165, 0, 0.3)";
+                boxElem.style.borderColor = "orange";
+            } else {
+                boxElem.style.background = "rgba(0, 255, 0, 0.2)";
+                boxElem.style.borderColor = "#00ffcc";
+            }
+        }
+
+        const toBase64 = file => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+        });
+
+        function sendChatMessage() {
+            const input = document.getElementById("chatInput");
+            const chat = document.getElementById("chatBody");
+            if (!input.value.trim()) return;
+
+            chat.innerHTML += `<div class="user">${input.value}</div>`;
+            chat.innerHTML += `<div class="bot">I'm Sentinel AI. Please use the scanners above to check specific content for threats!</div>`;
+            input.value = "";
+            chat.scrollTop = chat.scrollHeight;
+        }
+    </script>
+</body>
+
+</html>

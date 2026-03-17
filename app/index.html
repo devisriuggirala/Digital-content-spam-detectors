@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel AI | Intelligent Threat Detection</title>
+
+    <style>
+        /* ===== GLOBAL & SCROLLING ===== */
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: white;
+            background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        /* ===== WELCOME / HERO PAGE ===== */
+        .welcome-section {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.4), transparent);
+        }
+
+        .welcome-section h1 {
+            font-size: 3.5rem;
+            color: #00ffcc;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px rgba(0, 255, 204, 0.5);
+            max-width: 900px;
+        }
+
+        .welcome-section p { font-size: 1.2rem; color: #bdc3c7; margin-bottom: 40px; }
+
+        .search-mockup {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 30px;
+        }
+
+        .search-mockup input {
+            width: 100%;
+            padding: 18px 25px;
+            padding-left: 55px;
+            border-radius: 50px;
+            border: 2px solid #00ffcc;
+            background: rgba(0, 0, 0, 0.4);
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.1);
+        }
+
+        .search-mockup .magnifier {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            color: #00ffcc;
+        }
+
+        .get-started-btn {
+            padding: 15px 40px;
+            background: #00ffcc;
+            color: #000;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 50px;
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* ===== MAIN DASHBOARD HEADER ===== */
+        header {
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #00ffcc;
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        /* ===== MAIN CONTAINER ===== */
+        .container { padding: 60px 20px; text-align: center; }
+
+        .box {
+            background: rgba(0,0,0,0.65);
+            padding: 30px;
+            margin: 30px auto;
+            width: 65%;
+            min-width: 320px;
+            border-radius: 20px;
+            border: 1px solid #00ffcc;
+            backdrop-filter: blur(10px);
+            transition: background 0.4s ease, border-color 0.4s ease, transform 0.3s ease;
+        }
+
+        /* ===== SCANNER INPUTS ===== */
+        textarea {
+            width: 90%;
+            height: 120px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: rgba(0,0,0,0.3);
+            color: white;
+            margin-top: 15px;
+            font-size: 1rem;
+            resize: vertical;
+        }
+
+        .url-input {
+            width: 80%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: rgba(0,0,0,0.3);
+            color: white;
+        }
+
+        /* ===== RESULTS & EXPLANATIONS ===== */
+        .result { margin-top: 20px; font-size: 20px; font-weight: bold; }
+        
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #ecf0f1;
+            display: none;
+            text-align: left;
+            border-left: 4px solid #00ffcc;
+        }
+
+        .risk-meter {
+            width: 250px;
+            height: 12px;
+            background: #333;
+            margin: 20px auto;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .risk-fill { height: 100%; width: 0%; background: #00ffcc; transition: width 0.3s ease-out; }
+
+        /* ===== SUPPORTED PLATFORMS SECTION ===== */
+        .platform-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+        }
+
+        .platforms {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .platforms span {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 22px;
+            border-radius: 50px;
+            border: 1px solid #444;
+            font-size: 1rem;
+            color: #ecf0f1;
+        }
+
+        .platform-note { margin-top: 30px; font-size: 1rem; color: #bdc3c7; }
+
+        /* ===== HIGHLIGHTED CHATBOT UI ===== */
+        .chatbot-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .chat-toggle {
+            width: 70px;
+            height: 70px;
+            background: #00ffcc;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.8);
+            font-size: 40px;
+            color: #000000; /* BLACK SHIELD */
+            animation: pulse-glow 2s infinite;
+            border: 3px solid rgba(255,255,255,0.4);
+            transition: 0.3s;
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 10px rgba(0, 255, 204, 0.6); transform: scale(1); }
+            50% { box-shadow: 0 0 35px rgba(0, 255, 204, 1); transform: scale(1.1); }
+            100% { box-shadow: 0 0 10px rgba(0, 255, 204, 0.6); transform: scale(1); }
+        }
+
+        .chat-window { 
+            display: none; 
+            width: 320px; 
+            background: rgba(10, 20, 30, 0.98); 
+            border: 2px solid #00ffcc; 
+            border-radius: 15px; 
+            margin-bottom: 20px; 
+            overflow: hidden;
+        }
+
+        .chat-header { background: #00ffcc; color: #000; padding: 15px; font-weight: bold; display: flex; justify-content: space-between; }
+        .chat-body { height: 250px; overflow-y: auto; padding: 15px; font-size: 14px; background: #0b1418; }
+        .chat-input { display: flex; border-top: 1px solid #333; }
+        .chat-input input { flex: 1; border: none; padding: 12px; background: transparent; color: white; outline: none; }
+        .chat-input button { background: #00ffcc; border: none; padding: 10px 15px; cursor: pointer; font-weight: bold; }
+        
+        .bot { color: #00ffcc; margin: 10px 0; }
+        .user { text-align: right; margin: 10px 0; color: #fff; }
+
+        footer { text-align: center; padding: 40px; border-top: 1px solid #222; margin-top: 60px; opacity: 0.7; }
+    </style>
+</head>
+
+<body>
+
+<section class="welcome-section">
+    <h1>Intelligent threat detection for digital content</h1>
+    <p>Empowering users with real-time AI analysis against phishing and spam.</p>
+    <div class="search-mockup">
+        <span class="magnifier">🔍</span>
+        <input type="text" placeholder="Scan suspicious text or links here..." onfocus="scrollToDashboard()">
+    </div>
+    <button class="get-started-btn" onclick="scrollToDashboard()">Get Started</button>
+</section>
+
+<header id="dashboard-header">
+    <h1>🛡 Sentinel AI</h1>
+</header>
+
+<div class="container">
+    <div class="box" id="textBox">
+        <h2>🔎 Scan Message or Content</h2>
+        <textarea id="textInput" placeholder="Paste or type text here..." oninput="scanText()"></textarea>
+        <div class="result" id="result"></div>
+        <div class="risk-meter"><div class="risk-fill" id="riskBar"></div></div>
+        <div class="explanation" id="textExplanation"></div>
+    </div>
+
+    <div class="box" id="urlBox">
+        <h2>🌐 Scan Suspicious URL</h2>
+        <input type="text" id="urlInput" class="url-input" placeholder="Paste link here..." oninput="scanURL()">
+        <div class="result" id="urlResult"></div>
+        <div class="explanation" id="urlExplanation"></div>
+    </div>
+
+    <div class="box">
+        <div class="platform-title">
+            <span>📱</span> <strong>Supported Platforms</strong>
+        </div>
+        <div class="platforms">
+            <span>Instagram</span> <span>YouTube</span> <span>Gmail</span>
+            <span>WhatsApp</span> <span>Telegram</span> <span>Facebook</span>
+            <span>Twitter</span> <span>Messenger</span> <span>Snapchat</span>
+        </div>
+        <p class="platform-note">
+            Sentinel AI cross-references data patterns from the world's leading digital ecosystems.
+        </p>
+    </div>
+</div>
+
+<footer><p>© 2026 Sentinel AI – Cybersecurity Protection System</p></footer>
+
+<div class="chatbot-container">
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header"><span>🛡 Sentinel Shield AI</span><span style="cursor:pointer" onclick="toggleChat()">×</span></div>
+        <div class="chat-body" id="chatBody"><div class="bot">Hello! I am Sentinel. How can I help?</div></div>
+        <div class="chat-input"><input type="text" id="chatInput" placeholder="Ask a question..."><button onclick="sendMessage()">➤</button></div>
+    </div>
+    <div class="chat-toggle" id="chatToggle" onclick="toggleChat()">🛡</div>
+</div>
+
+<script>
+function scrollToDashboard() { document.getElementById("dashboard-header").scrollIntoView({ behavior: 'smooth' }); }
+function toggleChat() { 
+    const cw = document.getElementById("chatWindow");
+    cw.style.display = (cw.style.display === "none" || cw.style.display === "") ? "block" : "none";
+}
+
+function scanText() {
+    let text = document.getElementById("textInput").value.toLowerCase();
+    let box = document.getElementById("textBox");
+    let riskBar = document.getElementById("riskBar");
+    let resultText = document.getElementById("result");
+    let explainBox = document.getElementById("textExplanation");
+
+    if(!text.trim()) {
+        resultText.innerHTML = "";
+        riskBar.style.width = "0%";
+        explainBox.style.display = "none";
+        box.style.background = "rgba(0,0,0,0.65)";
+        box.style.borderColor = "#00ffcc";
+        return;
+    }
+
+    const phish = ["login", "verify", "password", "bank", "account suspended", "click here"];
+    const spam = ["free", "winner", "lottery", "urgent", "cash", "prize"];
+
+    explainBox.style.display = "block";
+
+    if (phish.some(w => text.includes(w))) {
+        riskBar.style.width = "95%";
+        riskBar.style.background = "white";
+        resultText.innerHTML = "⚠ High Risk: Phishing Detected";
+        explainBox.innerHTML = "<strong>Why it's fake:</strong> This content attempts to solicit private credentials via official-looking triggers.";
+        box.style.background = "rgba(255, 0, 0, 0.3)"; // RED BACKGROUND
+        box.style.borderColor = "red";
+    } else if (spam.some(w => text.includes(w))) {
+        riskBar.style.width = "70%";
+        riskBar.style.background = "white";
+        resultText.innerHTML = "⚠ Moderate Risk: Spam Detected";
+        explainBox.innerHTML = "<strong>Why it's fake:</strong> We found unsolicited marketing patterns used in bulk scams.";
+        box.style.background = "rgba(255, 165, 0, 0.3)"; // ORANGE BACKGROUND
+        box.style.borderColor = "orange";
+    } else {
+        riskBar.style.width = "10%";
+        riskBar.style.background = "#00ffcc";
+        resultText.innerHTML = "✅ Content appears Safe";
+        explainBox.innerHTML = "<strong>Analysis:</strong> No malicious patterns detected.";
+        box.style.background = "rgba(0, 255, 0, 0.2)"; // GREEN BACKGROUND
+        box.style.borderColor = "#00ffcc";
+    }
+}
+
+function scanURL() {
+    let url = document.getElementById("urlInput").value.toLowerCase();
+    let box = document.getElementById("urlBox");
+    let resultText = document.getElementById("urlResult");
+    let explainBox = document.getElementById("urlExplanation");
+
+    if(!url.trim()) {
+        resultText.innerHTML = "";
+        explainBox.style.display = "none";
+        box.style.background = "rgba(0,0,0,0.65)";
+        box.style.borderColor = "#00ffcc";
+        return;
+    }
+
+    explainBox.style.display = "block";
+    if(url.includes("login") || url.includes("verify") || url.includes(".zip")) {
+        resultText.innerHTML = "⚠ Suspicious URL";
+        explainBox.innerHTML = "<strong>Why it's fake:</strong> URL contains suspicious keywords or unauthorized portal redirects.";
+        box.style.background = "rgba(255, 0, 0, 0.3)";
+        box.style.borderColor = "red";
+    } else {
+        resultText.innerHTML = "✅ URL appears Safe";
+        explainBox.innerHTML = "<strong>Analysis:</strong> The link appears to be legitimate.";
+        box.style.background = "rgba(0, 255, 0, 0.2)";
+        box.style.borderColor = "#00ffcc";
+    }
+}
+
+function sendMessage(){
+    let input = document.getElementById("chatInput");
+    let chat = document.getElementById("chatBody");
+    if(!input.value.trim()) return;
+    let uDiv = document.createElement("div"How to connect your Frontend to this Backend
+To make your frontend functional, update your JavaScript functions to fetch data from this server. For example, update your scanText() function:
+
+JavaScript
+async function scanText() {
+    let textValue = document.getElementById("textInput").value;
+    if(!textValue) return;
+
+    const response = await fetch('http://localhost:5000/api/scan-text', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: textValue })
+    });
+
+    const data = await response.json();
+    
+    // Update the UI with real data from backend
+    document.getElementById("result").innerHTML = data.verdict;
+    document.getElementById("riskBar").style.width = data.riskScore + "%";
+    document.getElementById("textExplanation").innerHTML = data.findings;
+    document.getElementById("textExplanation").style.display = "block";
+}
+Key Considerations for Production
+AI Models: For real deepfake detection, you would typically use a Python backend (Flask/FastAPI) because libraries like OpenCV, PyTorch, and dlib have better support there.
+
+APIs: Consider integrating the Google Safe Browsing API for URLs and VirusTotal API for file scanning.
+
+Security: Ensure you implement "Rate Limiting" so users can't spam your scanner and crash the server.
+
+Would you like me to show you how to set up the Python version for more advanced AI detection?); uDiv.className = "user"; uDiv.innerText = input.value; chat.appendChild(uDiv);
+    let bDiv = document.createElement("div"); bDiv.className = "bot"; bDiv.innerText = "I'm Sentinel AI. I can help you identify cyber threats!"; chat.appendChild(bDiv);
+    input.value = ""; chat.scrollTop = chat.scrollHeight;
+}
+</script>
+</body>
+</html>
